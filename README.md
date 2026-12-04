@@ -1,5 +1,7 @@
 # Iñigo's Art Portfolio
 
+> **🚧 Work in progress.** This portfolio is still being built: the design, the copy and most of the images are placeholders that will change before launch.
+
 The portfolio of **Iñigo Marcos Llamas**, filmmaker, photographer and draftsman from Ciudad de México, working in Madrid. Four rooms: Cinema, Photography, Drawings and About. Built with Next.js, React and Motion.
 
 ## A scroll through the site
