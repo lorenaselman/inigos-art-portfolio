@@ -1,0 +1,462 @@
+@import "tailwindcss";
+@import "lenis/dist/lenis.css";
+@import "./typography.css";
+
+/* ============================================================
+   Design tokens. Every colour on the site comes from here.
+   Bright = bone and ink; Dark = midnight blue. The work is the colour.
+   One accent from Mexico City: rosa mexicano, the pink of the CDMX
+   taxis and Barragán's walls, used only in tiny doses.
+   All text pairs pass WCAG AA.
+   ============================================================ */
+:root,
+:root[data-theme="light"] {
+  --bg: #f2f0ea; /* bone: warm enough not to read as white, too grey to read as beige */
+  --surface: #e9e6df; /* a step down, for quiet fields */
+  --line: #dcd8cf;
+  --muted: #66635d; /* 5.3:1 on --bg, 4.8:1 on --surface */
+  --ink: #161514; /* 16:1 */
+  --accent: #c8006a; /* rosa mexicano, deepened for AA on bone (5.0:1) */
+  --on-accent: #f2f0ea;
+  --accent-rgb: 200 0 106;
+  --inverse-bg: #161514;
+  --inverse-ink: #f2f0ea;
+  /* fixed roles */
+  --paper: #f8f6f1; /* drawing sheets, screenplay page */
+  --paper-ink: #161514;
+  --night: 14 18 30; /* lightbox backdrop, rgb triplet */
+  --on-night: #e8ecf4;
+  --on-night-muted: #a3acc0;
+  --shadow-rgb: 22 21 20;
+  --glow-opacity: 0.06;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --bg: #111a2e; /* midnight blue */
+  --surface: #18233a;
+  --line: #26314a;
+  --muted: #9ba6bd; /* 7.1:1 */
+  --ink: #e8ecf4; /* 14.6:1 */
+  --accent: #ff5cad; /* rosa mexicano at night (6.1:1) */
+  --on-accent: #111a2e;
+  --accent-rgb: 255 92 173;
+  --inverse-bg: #e8ecf4;
+  --inverse-ink: #111a2e;
+  --paper: #eeece6;
+  --paper-ink: #161514;
+  --night: 8 12 22;
+  --on-night: #e8ecf4;
+  --on-night-muted: #a3acc0;
+  --shadow-rgb: 4 7 14;
+  --glow-opacity: 0.07;
+  color-scheme: dark;
+}
+
+/* No-JS fallback: follow the OS until the inline script sets data-theme. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+  --bg: #111a2e; /* midnight blue */
+  --surface: #18233a;
+  --line: #26314a;
+  --muted: #9ba6bd; /* 7.1:1 */
+  --ink: #e8ecf4; /* 14.6:1 */
+  --accent: #ff5cad; /* rosa mexicano at night (6.1:1) */
+  --on-accent: #111a2e;
+  --accent-rgb: 255 92 173;
+  --inverse-bg: #e8ecf4;
+  --inverse-ink: #111a2e;
+  --paper: #eeece6;
+  --paper-ink: #161514;
+  --night: 8 12 22;
+  --on-night: #e8ecf4;
+  --on-night-muted: #a3acc0;
+  --shadow-rgb: 4 7 14;
+  --glow-opacity: 0.07;
+    color-scheme: dark;
+  }
+}
+
+/* ============================================================
+   A24 palette: used ONLY by the logo (components/Logo.tsx).
+   Order matters (red, orange, yellow, green, cyan, blue): the riso snap
+   pairs colour k with colour k + 3.
+   TODO real asset: these are the reference's estimates; replace with the
+   values sampled from reference/a24-1.png … a24-3.png (scripts/sample-a24.py).
+   ============================================================ */
+:root {
+  --a24-red: #e8301e;
+  --a24-orange: #f59a1e;
+  --a24-yellow: #f7df1e;
+  --a24-green: #3bae55;
+  --a24-cyan: #5fcbef;
+  --a24-blue: #1e34cc;
+}
+
+:root {
+  /* Motion (Emil): strong custom curves, short UI durations */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --dur-press: 140ms;
+  --dur-ui: 220ms;
+
+  /* Frame */
+  --gutter: clamp(16px, 2.6vw, 40px);
+  --maxw: 1560px;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-paper: var(--paper);
+  --color-inverse-bg: var(--inverse-bg);
+  --color-inverse-ink: var(--inverse-ink);
+  /* Atelier system (app/typography.css): Courier New body, Cormorant Garamond titles, headlines and subtitles */
+  --font-mono: var(--font-body);
+  --font-serif: var(--font-headline);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* ============================================================
+   Base
+   ============================================================ */
+html {
+  background: var(--bg);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  isolation: isolate;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--step-body);
+  line-height: 1.6;
+  font-weight: 400;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  font-kerning: normal;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-headline);
+  font-weight: 400;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+:focus-visible {
+  outline: 1.5px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  max-width: 100%;
+}
+
+/* ============================================================
+   Type helpers (Courier New unless noted)
+   ============================================================ */
+.frame {
+  width: 100%;
+  max-width: var(--maxw);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* facts line: Courier at caption size, sentence case, never above a heading */
+.kicker {
+  font-family: var(--font-body);
+  font-size: var(--step-small);
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* captions: Courier at 14px in the soft ink */
+.caption {
+  font-family: var(--font-body);
+  font-size: var(--step-small);
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.dropcap::first-letter {
+  font-family: var(--font-headline);
+  float: left;
+  font-size: 3.4em;
+  line-height: 0.86;
+  padding: 0.04em 0.08em 0 0;
+}
+
+.link-underline {
+  background-image: linear-gradient(var(--accent), var(--accent));
+  background-size: 0% 2px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size var(--dur-ui) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .link-underline:hover {
+    background-size: 100% 2px;
+  }
+}
+.link-underline[aria-current="page"] {
+  color: var(--ink);
+  background-size: 100% 2px;
+}
+
+/* Buttons: quiet pills in Courier at nav size, press feedback on all */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  min-height: 46px;
+  padding: 0 1.5em;
+  border-radius: 999px;
+  font-family: var(--font-body);
+  font-size: 16px;
+  background: var(--ink);
+  color: var(--bg);
+  transition:
+    transform var(--dur-press) var(--ease-out),
+    background-color var(--dur-ui) ease,
+    color var(--dur-ui) ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn:active {
+  transform: scale(0.97);
+}
+.btn-ghost {
+  background: transparent;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+  .btn-ghost:hover {
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+}
+
+.pressable {
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.pressable:active {
+  transform: scale(0.97);
+}
+
+/* ============================================================
+   Entrance (progressive: only hidden when JS is running)
+   ============================================================ */
+html.js [data-reveal] {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 600ms var(--ease-out),
+    transform 700ms var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 70ms);
+}
+html.js [data-reveal][data-in="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+/* ============================================================
+   Marquee (signature move)
+   ============================================================ */
+.marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee 60s linear infinite;
+}
+.marquee-wrap:hover .marquee {
+  animation-play-state: paused;
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* ============================================================
+   View transitions
+   ============================================================ */
+::view-transition {
+  pointer-events: none;
+}
+
+/* Page changes: old page leaves fast, new one rises in */
+::view-transition-old(.page) {
+  animation: 160ms var(--ease-out) both vt-fade reverse;
+}
+::view-transition-new(.page) {
+  animation:
+    240ms var(--ease-out) 120ms both vt-fade,
+    420ms var(--ease-out) both vt-rise;
+}
+::view-transition-group(.morph) {
+  animation-duration: 420ms;
+  animation-timing-function: var(--ease-in-out);
+}
+::view-transition-image-pair(.morph) {
+  animation-name: vt-blur;
+}
+::view-transition-group(site-header) {
+  animation: none;
+  z-index: 100;
+}
+::view-transition-old(site-header) {
+  display: none;
+}
+::view-transition-new(site-header) {
+  animation: none;
+}
+@keyframes vt-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes vt-rise {
+  from {
+    transform: translateY(18px);
+  }
+}
+@keyframes vt-blur {
+  40% {
+    filter: blur(3px);
+  }
+}
+
+/* Theme change: a calm cross-fade of the whole page, driven from ThemeSlider.tsx */
+html.theme-vt::view-transition-old(root),
+html.theme-vt::view-transition-new(root) {
+  animation-duration: 400ms;
+  animation-timing-function: ease;
+}
+html.theme-vt [data-site-header] {
+  view-transition-name: none !important;
+}
+/* Fallback without View Transitions: only colours transition, never layout or images */
+html.theme-fade,
+html.theme-fade *,
+html.theme-fade *::before,
+html.theme-fade *::after {
+  transition-property: background-color, color, border-color, fill, stroke, outline-color !important;
+  transition-duration: 400ms !important;
+  transition-timing-function: ease !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+  html.js [data-reveal] {
+    transform: none;
+    transition: opacity 300ms ease;
+  }
+  .marquee {
+    animation: none;
+  }
+}
+
+/* ============================================================
+   Front page collage: clean pictures that never overlap, drifting by depth
+   ============================================================ */
+.collage-stage {
+  aspect-ratio: 4 / 9.6;
+}
+.collage-piece {
+  left: var(--mx);
+  top: var(--my);
+  width: var(--mw);
+  z-index: var(--mz);
+}
+@media (min-width: 768px) {
+  .collage-stage {
+    aspect-ratio: 16 / 17;
+  }
+  .collage-piece {
+    left: var(--dx);
+    top: var(--dy);
+    width: var(--dw);
+    z-index: var(--dz);
+  }
+}
+.collage-lift {
+  transition: transform 320ms var(--ease-out);
+}
+.collage-link:active .collage-lift {
+  transform: scale(0.98);
+}
+.collage-cap {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 8px);
+  max-width: 100%;
+  opacity: 0;
+  transform: translateY(-3px);
+  transition:
+    opacity 200ms ease,
+    transform 220ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .collage-piece:hover {
+    z-index: 20;
+  }
+  .collage-link:hover .collage-lift {
+    transform: translateY(-4px) scale(1.02);
+  }
+  .collage-link:hover .collage-cap {
+    opacity: 1;
+    transform: none;
+  }
+}
+.collage-link:focus-visible .collage-cap {
+  opacity: 1;
+  transform: none;
+}
+
+/* Candlelight cursor glow (components/CursorGlow.tsx): behind the content, above the ground */
+.cursor-glow {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(var(--accent-rgb) / var(--glow-opacity)), rgb(var(--accent-rgb) / 0) 100%);
+  opacity: 0;
+  transition: opacity 600ms ease;
+  will-change: transform;
+}
+.cursor-glow[data-on="true"] {
+  opacity: 1;
+}
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .cursor-glow {
+    display: none;
+  }
+}

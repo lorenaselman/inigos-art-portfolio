@@ -1,0 +1,43 @@
+/* the final aspect-ratio box is reserved up front, so nothing shifts when the canvas mounts or leaves */
+.box {
+  position: relative;
+  width: 100%;
+}
+.img {
+  object-fit: cover;
+}
+/* the canvas is larger than the box (room for the ball's shadow and overshoot) and never takes clicks */
+.canvas {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.folds {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: hidden;
+}
+.crease {
+  stroke: #000;
+  mix-blend-mode: multiply; /* the shader darkens each fold by 7% */
+}
+.ridge {
+  stroke: rgb(9 9 9);
+  mix-blend-mode: plus-lighter; /* and adds +0.035 of light along its ridge */
+}
+
+/* With JavaScript, the flat image waits until it is known whether the ball will be drawn.
+   Without JavaScript (no html.js) it simply shows. */
+:global(html.js) .box[data-unfurl="pending"] .img,
+:global(html.js) .box[data-unfurl="pending"] .folds,
+.box[data-unfurl="ball"] .img,
+.box[data-unfurl="ball"] .folds,
+.box[data-unfurl="playing"] .img,
+.box[data-unfurl="playing"] .folds {
+  opacity: 0;
+}

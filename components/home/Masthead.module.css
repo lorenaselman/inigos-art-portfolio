@@ -1,0 +1,15 @@
+/* Option C hero: three staggered lines, the italic one a size larger */
+.name {
+  display: grid;
+}
+.first {
+  justify-self: start;
+}
+.last {
+  justify-self: center;
+  font-size: 1.2em;
+  line-height: 0.86;
+}
+.second {
+  justify-self: end;
+}

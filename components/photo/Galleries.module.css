@@ -1,0 +1,76 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(14px, 2vw, 32px);
+}
+@media (min-width: 1024px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+/* digital sits a little looser, like prints on a wall */
+.digital {
+  row-gap: clamp(28px, 4vw, 64px);
+}
+
+.cell {
+  transition:
+    opacity 260ms ease,
+    transform 300ms var(--ease-out) !important;
+}
+.thumb {
+  display: block;
+  width: 100%;
+  cursor: zoom-in;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 160ms var(--ease-out);
+}
+.thumb:active {
+  transform: scale(0.98);
+}
+/* Apple-style soft corners on the grid; the viewer shows the photo's own square edges */
+.grid {
+  --photo-radius: 18px;
+}
+.frame {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: var(--photo-radius);
+  background: var(--surface);
+  /* the clip must stay round while the image inside scales on hover */
+  isolation: isolate;
+}
+@supports (corner-shape: squircle) {
+  .frame {
+    corner-shape: squircle;
+    border-radius: calc(var(--photo-radius) * 1.6);
+  }
+}
+@media (max-width: 640px) {
+  .grid {
+    --photo-radius: 12px;
+  }
+}
+.thumb:focus-visible {
+  outline-offset: 4px;
+  border-radius: var(--photo-radius);
+}
+.img {
+  object-fit: cover;
+  transition: transform 900ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .thumb:hover .img {
+    transform: scale(1.03);
+  }
+}
+
+/* while one photo is up, the rest recede a little */
+.grid[data-dimmed="true"] .cell:not([data-active="true"]) {
+  opacity: 0.3 !important;
+  transform: scale(0.985) translateY(6px) !important;
+}
+.cell[data-active="true"] .thumb {
+  visibility: hidden;
+}

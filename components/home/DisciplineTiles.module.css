@@ -1,0 +1,173 @@
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 88px;
+}
+@media (min-width: 900px) {
+  .grid {
+    grid-template-columns: 1fr 1fr;
+    column-gap: calc(var(--gutter) * 2);
+    row-gap: 120px;
+  }
+}
+
+.tile {
+  display: grid;
+  gap: 24px;
+  -webkit-tap-highlight-color: transparent;
+}
+.text {
+  display: grid;
+  gap: 8px;
+}
+/* bold titling capitals, the same voice as the page title it morphs into */
+.headline {
+  font-family: var(--font-display);
+  font-size: var(--step-display-s);
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  width: fit-content;
+}
+/* a hairline of rosa mexicano draws under the word on hover */
+.headline::after {
+  content: "";
+  display: block;
+  height: 1px;
+  margin-top: 8px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 320ms var(--ease-out);
+}
+.deck {
+  font-size: var(--step-body);
+  line-height: 1.6;
+  max-width: 46ch;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.preview {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+/* Cinema: the letterbox closes in, slow push */
+.cinema {
+  position: absolute;
+  inset: 0;
+  background: #0b0b0b;
+}
+.cinemaImg {
+  object-fit: cover;
+  transform: scale(1.01);
+  transition: transform 1800ms var(--ease-out);
+}
+.barTop,
+.barBottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 14%;
+  background: #0b0b0b;
+  transition: transform 380ms var(--ease-out);
+}
+.barTop {
+  top: 0;
+  transform: translateY(-101%);
+}
+.barBottom {
+  bottom: 0;
+  transform: translateY(101%);
+}
+
+/* Photography: film fades into digital */
+.photo {
+  position: absolute;
+  inset: 0;
+}
+.photoA,
+.photoB {
+  object-fit: cover;
+  transition:
+    opacity 520ms ease,
+    transform 1400ms var(--ease-out);
+}
+.photoB {
+  opacity: 0;
+  transform: scale(1.04);
+}
+
+/* Drawings: the WebGL unfurl from the Drawings page, centred in the preview */
+.drawings {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.sheetWrap {
+  position: relative;
+  width: 62%;
+}
+
+/* About: Mexico City → Madrid */
+.route {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.arc {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1;
+  stroke-dasharray: 0.008 0.014;
+  vector-effect: non-scaling-stroke;
+}
+.city {
+  fill: var(--ink);
+}
+.traveller {
+  fill: var(--accent);
+  offset-distance: 0%;
+  offset-rotate: 0deg;
+  transition: offset-distance 1600ms var(--ease-in-out);
+}
+.label {
+  fill: var(--ink);
+  font-size: 14px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tile:hover .headline::after {
+    transform: scaleX(1);
+  }
+  .tile:hover .cinemaImg {
+    transform: scale(1.07);
+  }
+  .tile:hover .barTop,
+  .tile:hover .barBottom {
+    transform: none;
+  }
+  .tile:hover .photoB {
+    opacity: 1;
+    transform: none;
+  }
+  .tile:hover .traveller {
+    offset-distance: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cinemaImg,
+  .photoA,
+  .photoB,
+  .barTop,
+  .barBottom,
+  .traveller {
+    transition-duration: 0ms;
+  }
+}

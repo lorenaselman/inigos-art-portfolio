@@ -1,0 +1,88 @@
+/*
+ * US Letter screenplay geometry, scaled to the sheet width:
+ * page 8.5in, left margin 1.5in, right 1in → text block 6in.
+ * Character 3.7in from page edge (2.2in into the block), parenthetical 3.1in,
+ * dialogue 2.5in wide 3.5in, transitions flush right.
+ */
+.page {
+  position: relative;
+  max-width: 760px;
+  margin-inline: auto;
+  background: var(--surface);
+  color: var(--ink);
+  /* screenplays are set in Courier: the body face already is */
+  font-family: var(--font-body);
+  font-size: clamp(15px, 1.5vw, 18px);
+  line-height: 1.4;
+  padding: 11% 9% 12% 17.6%;
+}
+
+.line {
+  margin: 0;
+}
+.line + .line {
+  margin-top: 1.4em;
+}
+/* scene headings: capitals, untracked, as a typewriter sets them */
+.scene {
+  text-transform: uppercase;
+}
+.action {
+}
+.character {
+  text-transform: uppercase;
+  margin-left: 36.7%;
+}
+.parenthetical {
+  margin-left: 26.7%;
+  margin-right: 30%;
+}
+.dialogue {
+  margin-left: 16.7%;
+  margin-right: 25%;
+}
+/* character → parenthetical → dialogue sit tight together */
+.character + .parenthetical,
+.character + .dialogue,
+.parenthetical + .dialogue {
+  margin-top: 0 !important;
+}
+.transition {
+  text-transform: uppercase;
+  text-align: right;
+}
+
+.pageNo {
+  position: absolute;
+  top: 5.5%;
+  right: 9%;
+}
+.cont {
+  position: absolute;
+  bottom: 5.5%;
+  right: 9%;
+}
+.stamp {
+  position: absolute;
+  top: 4.5%;
+  left: 9%;
+  font-size: var(--step-small);
+  color: var(--accent);
+}
+
+/* line-by-line reveal: shorter travel than the default entrance */
+:global(html.js) .line[data-reveal] {
+  transform: translateY(8px);
+  transition:
+    opacity 500ms var(--ease-out),
+    transform 500ms var(--ease-out);
+}
+:global(html.js) .line[data-reveal][data-in="true"] {
+  transform: none;
+}
+
+@media (max-width: 560px) {
+  .page {
+    padding: 16% 7% 16% 9%;
+  }
+}

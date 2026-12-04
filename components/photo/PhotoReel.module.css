@@ -1,0 +1,421 @@
+/* ============================================================
+   The roll: sizes all derive from the strip height, so the canister and the film stay in proportion
+   from a 390px phone to a wide desktop.
+   ============================================================ */
+.reel {
+  --strip-h: clamp(190px, min(44svh, 58vw), 400px);
+  --band: clamp(26px, calc(var(--strip-h) * 0.12), 44px); /* perforation rows */
+  --tile: calc(var(--band) * 36 / 44); /* one perforation pitch */
+  --edge-row: 18px;
+  --frame-h: calc(var(--strip-h) - 2 * var(--band) - var(--edge-row) - 10px);
+  /* proportions of a real 35mm cassette: chunky, the body as tall as the film is wide */
+  --can-h: calc(var(--strip-h) * 1.36);
+  --can-w: calc(var(--strip-h) * 0.68);
+  --mid: calc(var(--can-h) * 0.535); /* centre of the body, below the spool post */
+  --mouth: calc(var(--gutter) + var(--can-w) * 0.98); /* where the film leaves the lip */
+  --pad: 26px; /* room for the strip's shadow inside the clipping window */
+  --can-ink: #efe8da; /* print on the black canister, in both themes */
+  --reel-film: #121112; /* neutral, glossy black base */
+  position: relative;
+}
+
+.sticky {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 24px;
+  min-height: min(100svh, 760px);
+  padding-block: 28px 24px;
+  overflow: hidden;
+}
+/* With JavaScript and motion allowed: pin while the film is pulled out. Chosen in CSS (html.js is set
+   before paint, the media query needs no script), so the first paint already matches the start state. */
+@media (prefers-reduced-motion: no-preference) {
+  :global(html.js) .sticky {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    min-height: 0;
+  }
+  /* start: the film's free end at the window's right edge (same value the script starts from) */
+  :global(html.js) .strip {
+    transform: translate3d(calc(-100% + 100vw - var(--mouth)), 0, 0);
+  }
+}
+
+.top,
+.readout {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+}
+
+.stage {
+  position: relative;
+  align-self: center;
+  height: var(--can-h);
+}
+
+/* ---------------- the canister ----------------
+   Satin black plastic: a spool post, two rounded metal ends, a body lit from the left, the felt lip. */
+.can {
+  position: absolute;
+  z-index: 3;
+  left: var(--gutter);
+  top: 0;
+  width: var(--can-w);
+  height: var(--can-h);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  filter: drop-shadow(0 22px 26px rgb(var(--shadow-rgb) / 0.3)) drop-shadow(0 4px 6px rgb(var(--shadow-rgb) / 0.25));
+}
+/* contact shadow on the page */
+.can::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 4%;
+  right: 4%;
+  bottom: -2.5%;
+  height: 5%;
+  background: radial-gradient(closest-side, rgb(var(--shadow-rgb) / 0.55), rgb(var(--shadow-rgb) / 0));
+  filter: blur(3px);
+}
+
+.post {
+  position: relative;
+  flex: none;
+  width: 44%;
+  height: 8%;
+  margin-bottom: -1px;
+  border-radius: 7px 7px 2px 2px;
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.22) 0, rgb(255 255 255 / 0.04) 9%, rgb(0 0 0 / 0) 30%, rgb(0 0 0 / 0.55) 100%),
+    linear-gradient(90deg, #050505 0%, #262524 10%, #55524f 21%, #2a2928 32%, #121111 55%, #1c1b1a 80%, #3a3836 90%, #060606 100%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28);
+}
+/* the rim of the spool's top */
+.post::before {
+  content: "";
+  position: absolute;
+  left: 7%;
+  right: 7%;
+  top: 22%;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, rgb(255 255 255 / 0.05), rgb(255 255 255 / 0.3) 25%, rgb(255 255 255 / 0.08) 60%, rgb(255 255 255 / 0.15) 88%, rgb(255 255 255 / 0));
+  box-shadow: 0 -1px 0 rgb(0 0 0 / 0.6);
+}
+/* fine knurling that turns as the film is pulled (--turn is set from the scroll) */
+.post::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 40%;
+  bottom: 12%;
+  background: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.09) 0 1px, rgb(0 0 0 / 0) 1px 4px);
+  background-position-x: var(--turn, 0px);
+  -webkit-mask: linear-gradient(90deg, transparent, #000 18% 82%, transparent);
+  mask: linear-gradient(90deg, transparent, #000 18% 82%, transparent);
+}
+
+.cap {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: 102%;
+  height: 6.5%;
+  background:
+    linear-gradient(90deg, rgb(255 255 255 / 0) 9%, rgb(255 255 255 / 0.16) 18%, rgb(255 255 255 / 0.26) 22%, rgb(255 255 255 / 0.05) 29%, rgb(255 255 255 / 0) 38%, rgb(255 255 255 / 0) 80%, rgb(255 255 255 / 0.09) 89%, rgb(255 255 255 / 0) 96%),
+    linear-gradient(90deg, #030303 0%, #1d1c1b 8%, #262524 20%, #131212 42%, #0c0b0b 66%, #1a1919 88%, #040404 100%);
+}
+.capTop {
+  border-radius: 10% 10% 3px 3px / 72% 72% 3px 3px;
+  box-shadow:
+    inset 0 2px 1px -1px rgb(255 255 255 / 0.35),
+    inset 0 10px 12px -10px rgb(255 255 255 / 0.18),
+    inset 0 -3px 3px -2px rgb(0 0 0 / 0.9);
+}
+.capBottom {
+  border-radius: 3px 3px 10% 10% / 3px 3px 72% 72%;
+  box-shadow:
+    inset 0 2px 1px -1px rgb(255 255 255 / 0.14),
+    inset 0 -10px 12px -9px rgb(0 0 0 / 0.95),
+    inset 0 -2px 1px -1px rgb(255 255 255 / 0.12);
+}
+
+.body {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  background:
+    /* grain of the plastic */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E"),
+    /* a soft studio light on the left, a faint bounce on the right */
+    linear-gradient(90deg, rgb(255 255 255 / 0) 8%, rgb(255 255 255 / 0.07) 15%, rgb(255 255 255 / 0.15) 20%, rgb(255 255 255 / 0.05) 26%, rgb(255 255 255 / 0) 36%, rgb(255 255 255 / 0) 78%, rgb(255 255 255 / 0.05) 88%, rgb(255 255 255 / 0) 95%),
+    linear-gradient(90deg, #020202 0%, #161515 7%, #1e1d1c 18%, #111010 40%, #0a0a0a 64%, #131212 86%, #030303 100%);
+  box-shadow:
+    inset 0 8px 8px -8px rgb(0 0 0 / 0.95),
+    inset 0 -8px 8px -8px rgb(0 0 0 / 0.95);
+}
+/* the dashed seam where the label wraps round */
+.body::after {
+  content: "";
+  position: absolute;
+  top: 1.5%;
+  bottom: 1.5%;
+  right: 12%;
+  border-left: 1px dashed rgb(255 255 255 / 0.3);
+}
+
+.lip {
+  /* the felt-lined light trap the film leaves through */
+  position: absolute;
+  z-index: 4;
+  right: calc(var(--can-w) * -0.05);
+  top: var(--mid);
+  width: calc(var(--can-w) * 0.1);
+  height: calc(var(--strip-h) + 10px);
+  transform: translateY(-50%);
+  border-radius: 2px;
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.1), rgb(0 0 0 / 0) 4%, rgb(0 0 0 / 0) 96%, rgb(255 255 255 / 0.06)),
+    linear-gradient(90deg, #1a1918 0%, #3c3a38 12%, #161514 30%, #0b0a0a 62%, #242322 86%, #080808 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.16),
+    -3px 0 5px rgb(0 0 0 / 0.55);
+}
+.lip::before {
+  /* the slot itself */
+  content: "";
+  position: absolute;
+  right: 22%;
+  top: 4px;
+  bottom: 4px;
+  width: 2px;
+  background: #000;
+  box-shadow: 1px 0 0 rgb(255 255 255 / 0.08);
+}
+
+.label {
+  --ink: var(--can-ink); /* the logo inks itself with --ink */
+  position: absolute;
+  inset: 6% 18% 6% 8%;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  justify-items: center;
+  align-items: center;
+  color: var(--can-ink);
+}
+.logo {
+  width: min(62%, 120px);
+}
+.logo :global(svg) {
+  width: 100%;
+  height: auto;
+}
+.title {
+  /* the page title runs up the side of the canister, like a film brand */
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  margin: 0;
+  font-family: var(--font-film);
+  font-size: clamp(22px, calc(var(--can-h) * 0.085), 46px);
+  line-height: 1;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  font-kerning: none;
+  white-space: nowrap;
+}
+.byline {
+  position: absolute;
+  right: 2%;
+  top: 10%;
+  bottom: 10%;
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+  font-family: var(--font-body);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.6;
+  text-align: center;
+}
+.mark {
+  width: 16px;
+  height: 3px;
+  background: var(--accent);
+}
+
+/* ---------------- the film ----------------
+   Glossy acetate: a lacquered black base, perforations with depth, a studio light the strip slides under. */
+.window {
+  position: absolute;
+  left: var(--mouth);
+  right: 0;
+  top: var(--mid);
+  height: calc(var(--strip-h) + 2 * var(--pad));
+  padding-top: var(--pad);
+  transform: translateY(-50%);
+  overflow: hidden;
+}
+/* the film comes out of the dark: a little shade right at the mouth */
+.window::before {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  top: var(--pad);
+  bottom: var(--pad);
+  left: 0;
+  width: 56px;
+  background: linear-gradient(90deg, rgb(0 0 0 / 0.55), rgb(0 0 0 / 0));
+  pointer-events: none;
+}
+
+.strip {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  width: max-content;
+  height: var(--strip-h);
+  padding: var(--band) 0;
+  background:
+    /* the lacquer catches light along both edges */
+    linear-gradient(180deg, rgb(255 255 255 / 0.13) 0, rgb(255 255 255 / 0.03) 2.5%, rgb(255 255 255 / 0) 9%, rgb(255 255 255 / 0) 90%, rgb(255 255 255 / 0.04) 97.5%, rgb(255 255 255 / 0.11) 100%),
+    var(--reel-film);
+  box-shadow:
+    0 16px 22px -12px rgb(var(--shadow-rgb) / 0.55),
+    0 3px 5px -2px rgb(var(--shadow-rgb) / 0.35);
+  will-change: transform;
+}
+.strip::before,
+.strip::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  height: var(--band);
+  /* each hole: shaded along its top and left wall, a lit lower lip (hole = y 27-73%, x 28-72% of a tile) */
+  background:
+    linear-gradient(180deg, rgb(0 0 0 / 0) 27%, rgb(0 0 0 / 0.38) 27.3%, rgb(0 0 0 / 0) calc(27.3% + var(--band) * 0.12), rgb(0 0 0 / 0) calc(72.7% - 2px), rgb(255 255 255 / 0.5) 72.7%),
+    linear-gradient(90deg, rgb(0 0 0 / 0) 27.5%, rgb(0 0 0 / 0.22) 27.8%, rgb(0 0 0 / 0) 34%, rgb(0 0 0 / 0) 67%, rgb(0 0 0 / 0.08) 72.2%) 0 0 / var(--tile) 100% repeat-x,
+    var(--hole);
+  -webkit-mask: url("/assets/perforation-mask.svg") repeat-x 0 0 / var(--tile) var(--band);
+  mask: url("/assets/perforation-mask.svg") repeat-x 0 0 / var(--tile) var(--band);
+  pointer-events: none;
+}
+.strip::before {
+  top: 0;
+}
+.strip::after {
+  bottom: 0;
+}
+.frame {
+  position: relative;
+  flex: none;
+  height: var(--frame-h);
+  margin: 5px 14px 0;
+  background: #0a0908;
+}
+/* the emulsion sits a hair below the base: a dark rim and a soft vignette */
+.frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow:
+    inset 0 0 0 1px rgb(0 0 0 / 0.55),
+    inset 0 0 22px rgb(0 0 0 / 0.3);
+  pointer-events: none;
+}
+.img {
+  object-fit: cover;
+}
+.edge {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 4px);
+  font-family: var(--font-body);
+  font-size: 11px;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #d9a441; /* the amber of film edge print */
+  opacity: 0.85;
+}
+
+.tail,
+.leader {
+  position: relative;
+  flex: none;
+  height: var(--frame-h);
+  margin-top: 5px;
+}
+.tail {
+  width: calc(var(--frame-h) * 1.5);
+  display: grid;
+  place-items: center;
+}
+.endWord {
+  font-family: var(--font-film);
+  font-size: clamp(16px, calc(var(--frame-h) * 0.16), 30px);
+  line-height: 1.2;
+  text-transform: uppercase;
+  color: var(--hole);
+  text-align: center;
+}
+.tail .edge {
+  left: 14px;
+}
+.leader {
+  width: calc(var(--frame-h) * 1.1);
+}
+.leader .edge {
+  left: 14px;
+}
+/* ---------------- readout ---------------- */
+.track {
+  position: relative;
+  flex: 1;
+  max-width: 260px;
+  height: 1px;
+  align-self: center;
+  background: var(--line);
+}
+.bar {
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+/* No pinning (no JavaScript, or reduced motion): the film simply lies out of the canister, frame 1 first,
+   END OF REEL last, and scrolls sideways. No leader, no readout. */
+:global(html:not(.js)) .window {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+:global(html:not(.js)) .strip {
+  flex-direction: row-reverse;
+}
+:global(html:not(.js)) .leader,
+:global(html:not(.js)) .readout {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .window {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+  .strip {
+    flex-direction: row-reverse;
+  }
+  .leader,
+  .readout {
+    display: none;
+  }
+}

@@ -1,0 +1,181 @@
+/* ==========================================================================
+   Typography system "Atelier" (Phantom Thread)
+   Titling  : Cormorant Garamond (next/font, self-hosted) – a classical Roman titling serif in the spirit of
+              the film's opening titles. Three voices:
+                BOLD CAPITALS  – names and page titles (the default of .t-display)
+                italic         – <em>: the soft word cut into the capitals ("the CINEMA", "Marcos")
+                thin, tracked  – .t-thin: the quiet capital line ("LLAMAS")
+   Credits  : .t-credit, small tracked capitals, the "WRITTEN AND DIRECTED BY" line, above section titles
+   Sections : .t-section-title, large italic, under a credit line
+   Body     : Courier New (system) – text, nav, captions, buttons, links
+   Film     : Perforado (self-hosted) – only on the Photography reel (canister, END OF REEL)
+   Colours map onto the site's own tokens (globals.css).
+   ========================================================================== */
+
+/* ---------- Fonts ---------- */
+@font-face {
+  font-family: "Perforado";
+  src:
+    url("/fonts/perforado/Perforado-Regular.woff2") format("woff2"),
+    url("/fonts/perforado/Perforado-Regular.woff") format("woff");
+  font-weight: 400;
+  font-style: normal;
+  /* only the Photography reel uses it; "block" avoids a flash of Courier on the canister */
+  font-display: block;
+}
+/* ---------- Tokens ---------- */
+:root {
+  --font-headline: var(--font-pt), "Cormorant Garamond", Garamond, "Times New Roman", serif;
+  --font-display: var(--font-headline);
+  --font-subtitle: var(--font-headline);
+  --font-film: "Perforado", "Courier New", Courier, monospace;
+  --font-body: "Courier New", Courier, "Liberation Mono", monospace;
+
+  /* scale (desktop max → phone min) */
+  --step-display: clamp(60px, 11vw, 176px);
+  --step-display-s: clamp(44px, 6.4vw, 104px); /* tile titles */
+  --step-section: clamp(40px, 5.6vw, 84px); /* italic section titles */
+  --step-credit: clamp(14px, 1.5vw, 20px);
+  --step-headline: clamp(38px, 5.4vw, 62px);
+  --step-subtitle: clamp(26px, 3.4vw, 44px);
+  --step-body: 17px;
+  --step-small: 14px;
+
+  --ink-soft: var(--muted);
+
+  /* film strip, light: warm black film, the page shows through the holes */
+  --film: #1e1814;
+  --hole: var(--bg);
+}
+/* warm night: the strip sits on a lightbox, holes glow */
+:root[data-theme="dark"] {
+  --film: #0f0c0a;
+  --hole: #ece0cc;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --film: #0f0c0a;
+    --hole: #ece0cc;
+  }
+}
+
+/* ---------- Roles ---------- */
+/* ---- Option C, "Atelier": bold capitals cut with italic words ---- */
+.t-display {
+  font-family: var(--font-display);
+  font-size: var(--step-display);
+  font-weight: 700;
+  line-height: 0.88;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  font-kerning: normal;
+}
+.t-display em {
+  font-style: italic;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+}
+/* the article before a page title: small, italic, riding high ("the CINEMA") */
+.t-display em.t-lead {
+  font-weight: 400;
+  font-size: 0.62em;
+  vertical-align: 0.42em;
+  margin-right: 0.22em;
+}
+/* the quiet line: regular weight, wide tracking (trim the trailing space so it aligns right) */
+.t-thin {
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  margin-right: -0.12em;
+}
+.t-display--s {
+  font-size: var(--step-display-s);
+}
+.t-display--page {
+  font-size: clamp(60px, 12vw, 190px);
+}
+
+/* short subtitles: semibold tracked capitals with italic lowercase joints ("from CIUDAD DE MÉXICO to MADRID") */
+.t-subtitle {
+  font-family: var(--font-subtitle);
+  font-size: clamp(20px, 2.3vw, 32px);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.t-subtitle em {
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+/* long subtitles (page decks): sentence case, roman with italic titles */
+.t-subtitle--lede {
+  font-size: clamp(22px, 2.2vw, 30px);
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: 0;
+  text-transform: none;
+  max-width: 44ch;
+}
+
+/* ---- Option A, the credit card: a small tracked line above a large italic title ---- */
+.t-credit {
+  font-family: var(--font-headline);
+  font-size: var(--step-credit);
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.t-credit b,
+.t-credit strong {
+  font-weight: 700;
+}
+.t-section-title {
+  font-family: var(--font-headline);
+  font-size: var(--step-section);
+  font-style: italic;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.005em;
+  text-wrap: balance;
+}
+.t-section-title--s {
+  font-size: clamp(34px, 3.4vw, 52px);
+}
+/* the whole card, centred like the film's title cards */
+.t-section {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: clamp(12px, 1.6vw, 22px);
+}
+
+.t-body {
+  font-family: var(--font-body);
+  font-size: var(--step-body);
+  line-height: 1.6;
+  max-width: 64ch;
+}
+.t-small {
+  font-family: var(--font-body);
+  font-size: var(--step-small);
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+.t-link {
+  font-family: var(--font-body);
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 2px solid var(--accent);
+  padding-bottom: 3px;
+  transition: color 160ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .t-link:hover {
+    color: var(--accent);
+  }
+}

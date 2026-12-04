@@ -1,0 +1,58 @@
+.desk {
+  display: grid;
+  grid-template-columns: 1fr;
+  row-gap: 72px;
+}
+@media (min-width: 900px) {
+  .desk {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: clamp(20px, 2.4vw, 40px);
+    row-gap: 112px;
+    align-items: start;
+  }
+  .item {
+    grid-column: var(--col);
+    margin-top: var(--mt);
+  }
+}
+.item {
+  position: relative;
+}
+.tilt {
+  position: relative;
+  rotate: var(--rot);
+}
+.sheet {
+  display: block;
+  width: 100%;
+  cursor: zoom-in;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 160ms var(--ease-out);
+}
+.sheet:active {
+  transform: scale(0.99);
+}
+.sheet:focus-visible {
+  outline-offset: 6px;
+}
+.caption {
+  margin-top: 22px;
+  font-size: 17px;
+}
+.medium {
+  font-size: var(--step-small);
+  color: var(--muted);
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .item:hover .medium,
+  .item:focus-within .medium {
+    opacity: 1;
+  }
+}
+@media (hover: none) {
+  .medium {
+    opacity: 1;
+  }
+}

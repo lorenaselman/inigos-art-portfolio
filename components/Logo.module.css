@@ -1,0 +1,51 @@
+.stage {
+  display: inline-block;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  border-radius: 12px;
+  line-height: 0;
+}
+.stage:focus-visible {
+  outline: 1.5px solid var(--accent);
+  outline-offset: 4px;
+}
+.static {
+  display: inline-block;
+  line-height: 0;
+}
+.svg {
+  display: block;
+  overflow: visible; /* spins, orbiting dots and double vision draw past the crop */
+}
+
+/* eyes follow the cursor with a short ease-out (from the reference) */
+.eyes {
+  transition: transform 0.18s cubic-bezier(0.23, 1, 0.32, 1);
+}
+.bk {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.blinking .bk {
+  animation: blink 0.22s cubic-bezier(0.77, 0, 0.175, 1);
+}
+@keyframes blink {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  45% {
+    transform: scaleY(0.06);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .blinking .bk {
+    animation: none;
+  }
+  .eyes {
+    transition: none;
+  }
+}
